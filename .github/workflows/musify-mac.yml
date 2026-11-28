@@ -72,6 +72,11 @@ jobs:
           # Nom de l'application
           sed -i '' 's/^PRODUCT_NAME = .*/PRODUCT_NAME = Musify/' macos/Runner/Configs/AppInfo.xcconfig
 
+          # Rendu graphique : désactive Impeller, qui se fige au démarrage sur les cartes
+          # graphiques anciennes que macOS ne gère plus (Macs patchés avec OCLP)
+          /usr/libexec/PlistBuddy -c "Add :FLTEnableImpeller bool false" macos/Runner/Info.plist 2>/dev/null \
+            || /usr/libexec/PlistBuddy -c "Set :FLTEnableImpeller false" macos/Runner/Info.plist
+
           # Icône de Musify
           SET=macos/Runner/Assets.xcassets/AppIcon.appiconset
           for S in 16 32 64 128 256 512 1024; do
