@@ -1,0 +1,104 @@
+# Compile Musify pour macOS dans le cloud GitHub (sans installer Xcode sur ton Mac).
+# À placer dans ton dépôt sous le nom  .github/workflows/musify-mac.yml
+# Lancement : onglet « Actions » > « Musify pour macOS » > « Run workflow ».
+# Résultat : un fichier Musify-macOS (zip) à télécharger en bas de la page de l'exécution.
+
+name: Musify pour macOS
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version de Musify à compiler (laisser vide = la dernière)"
+        required: false
+        default: ""
+
+jobs:
+  build:
+    runs-on: macos-latest
+    timeout-minutes: 90
+    steps:
+      - name: Télécharger le code de Musify
+        env:
+          REQUESTED: ${{ github.event.inputs.version }}
+        run: |
+          REF="$REQUESTED"
+          if [ -z "$REF" ]; then
+            REF=$(git ls-remote --tags --refs https://github.com/gokadzev/Musify.git \
+                  | sed 's#.*refs/tags/##' | grep -E '^[0-9]+\.[0-9]+\.[0-9]+$' \
+                  | sort -t. -k1,1n -k2,2n -k3,3n | tail -n 1)
+          fi
+          echo "Version de Musify : ${REF:-branche principale}"
+          if [ -n "$REF" ]; then
+            git clone --depth 1 --branch "$REF" https://github.com/gokadzev/Musify.git musify
+          else
+            git clone --depth 1 https://github.com/gokadzev/Musify.git musify
+          fi
+
+      - name: Installer Flutter (canal stable)
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: false
+
+      - name: Vérifier la version de Flutter demandée par Musify
+        working-directory: musify
+        run: |
+          echo "Musify demande : $(grep -E '^ *flutter: *\^' pubspec.yaml | head -n 1)"
+          flutter --version
+
+      - name: Ajouter le support macOS
+        working-directory: musify
+        run: |
+          flutter create --platforms=macos --project-name musify --org com.gokadzev .
+
+          # Lecteur audio libmpv (lit l'Opus/WebM de YouTube), activé aussi sous macOS
+          flutter pub add media_kit_libs_macos_audio
+          sed -i '' 's/JustAudioMediaKit\.ensureInitialized();/JustAudioMediaKit.ensureInitialized(macOS: true);/' lib/main.dart
+          grep -q 'JustAudioMediaKit.ensureInitialized(macOS: true)' lib/main.dart
+
+          # Droits de l'application : réseau et fichiers choisis par l'utilisateur
+          for f in DebugProfile Release; do
+            for k in network.client network.server files.user-selected.read-write; do
+              /usr/libexec/PlistBuddy -c "Add :com.apple.security.$k bool true" "macos/Runner/$f.entitlements" 2>/dev/null \
+                || /usr/libexec/PlistBuddy -c "Set :com.apple.security.$k true" "macos/Runner/$f.entitlements"
+            done
+          done
+
+          # macOS 11 minimum (exigé par les bibliothèques audio)
+          sed -i '' -E "s/^( *)platform :osx, *['\"]10\.[0-9]+['\"]/\1platform :osx, '11.0'/" macos/Podfile
+          sed -i '' 's/MACOSX_DEPLOYMENT_TARGET = 10\.[0-9]*;/MACOSX_DEPLOYMENT_TARGET = 11.0;/g' macos/Runner.xcodeproj/project.pbxproj
+
+          # Nom de l'application
+          sed -i '' 's/^PRODUCT_NAME = .*/PRODUCT_NAME = Musify/' macos/Runner/Configs/AppInfo.xcconfig
+
+          # Icône de Musify
+          SET=macos/Runner/Assets.xcassets/AppIcon.appiconset
+          for S in 16 32 64 128 256 512 1024; do
+            if [ -f "$SET/app_icon_$S.png" ]; then
+              sips -z "$S" "$S" assets/icons/ic_launcher.png --out "$SET/app_icon_$S.png" >/dev/null
+            fi
+          done
+
+      - name: Compiler
+        working-directory: musify
+        run: |
+          flutter pub get
+          flutter build macos --release
+          APP=build/macos/Build/Products/Release/Musify.app
+          test -d "$APP"
+          echo "Architectures : $(lipo -archs "$APP/Contents/MacOS/Musify")"
+
+      - name: Préparer l'archive
+        run: |
+          cd musify/build/macos/Build/Products/Release
+          ditto -c -k --sequesterRsrc --keepParent Musify.app "$GITHUB_WORKSPACE/Musify-macOS.zip"
+          ls -lh "$GITHUB_WORKSPACE/Musify-macOS.zip"
+
+      - name: Publier le résultat
+        uses: actions/upload-artifact@v4
+        with:
+          name: Musify-macOS
+          path: Musify-macOS.zip
+          retention-days: 7
+          if-no-files-found: error
