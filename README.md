@@ -28,9 +28,12 @@ Fichier : [`.github/workflows/musify-mac.yml`](.github/workflows/musify-mac.yml)
 1. Faites un *fork* de ce dépôt (ou copiez le fichier du workflow dans votre propre dépôt, sous `.github/workflows/`).
 2. Ouvrez l'onglet **Actions**, choisissez **Musify pour macOS**, puis **Run workflow**.
 3. Laissez le champ « version » vide pour la dernière version, ou indiquez un numéro (par exemple `10.7.2`).
-4. Après la compilation (comptez 15 à 30 minutes), téléchargez **Musify-macOS** en bas de la page de l'exécution.
-5. Décompressez le zip et glissez **Musify.app** dans le dossier Applications.
-6. L'app n'est pas signée par Apple : la première fois, faites un clic droit sur Musify puis **Ouvrir**. Si macOS la bloque encore, allez dans **Réglages Système > Confidentialité et sécurité** et cliquez sur **Ouvrir quand même**.
+4. Après la compilation (comptez 20 à 40 minutes), téléchargez **Musify-macOS** en bas de la page de l'exécution.
+5. Décompressez le zip (parfois deux fois, car GitHub l'emballe dans un second zip) et glissez **Musify.app** dans le dossier Applications.
+6. L'app n'est pas signée par Apple : la première fois, faites un clic droit sur Musify puis **Ouvrir**. Si macOS la bloque encore, allez dans **Réglages Système > Confidentialité et sécurité** et cliquez sur **Ouvrir quand même**, ou tapez dans le Terminal : `xattr -cr /Applications/Musify.app`.
+7. Pour mettre à jour, relancez le workflow et remplacez l'app. Vos playlists sont conservées.
+
+> Si une fenêtre « Mise à jour disponible » apparaît au démarrage, cliquez sur **Annuler** : sur Mac, ce bouton télécharge le fichier Android (`.apk`), inutile ici. Pour mettre à jour, relancez simplement le workflow.
 
 ## Licence
 
@@ -74,9 +77,12 @@ File: [`.github/workflows/musify-mac.yml`](.github/workflows/musify-mac.yml)
 1. Fork this repository (or copy the workflow file into your own repository under `.github/workflows/`).
 2. Open the **Actions** tab, pick **Musify pour macOS**, then **Run workflow**.
 3. Leave the "version" field empty for the latest release, or enter a version number (e.g. `10.7.2`).
-4. When the build finishes (allow 15 to 30 minutes), download **Musify-macOS** at the bottom of the run page.
-5. Unzip it and drag **Musify.app** into your Applications folder.
-6. The app is not signed by Apple: the first time, right-click Musify and choose **Open**. If macOS still blocks it, go to **System Settings > Privacy & Security** and click **Open Anyway**.
+4. When the build finishes (allow 20 to 40 minutes), download **Musify-macOS** at the bottom of the run page.
+5. Unzip it (sometimes twice, as GitHub wraps it in a second zip) and drag **Musify.app** into your Applications folder.
+6. The app is not signed by Apple: the first time, right-click Musify and choose **Open**. If macOS still blocks it, go to **System Settings > Privacy & Security** and click **Open Anyway**, or run in Terminal: `xattr -cr /Applications/Musify.app`.
+7. To update, run the workflow again and replace the app. Your playlists are kept.
+
+> If an "Update available" dialog shows up at launch, click **Cancel**: on Mac that button downloads the Android file (`.apk`), which is useless here. To update, just run the workflow again.
 
 ## License
 
