@@ -33,7 +33,7 @@ Fichier : [`.github/workflows/musify-mac.yml`](.github/workflows/musify-mac.yml)
 6. L'app n'est pas signée par Apple : la première fois, faites un clic droit sur Musify puis **Ouvrir**. Si macOS la bloque encore, allez dans **Réglages Système > Confidentialité et sécurité** et cliquez sur **Ouvrir quand même**, ou tapez dans le Terminal : `xattr -cr /Applications/Musify.app`.
 7. Pour mettre à jour, relancez le workflow et remplacez l'app. Vos playlists sont conservées.
 
-> Si une fenêtre « Mise à jour disponible » apparaît au démarrage, cliquez sur **Annuler** : sur Mac, ce bouton télécharge le fichier Android (`.apk`), inutile ici. Pour mettre à jour, relancez simplement le workflow.
+> Si une fenêtre « Mise à jour disponible » apparaît au démarrage, cliquez sur **Annuler** : sur Mac, ce bouton télécharge le fichier Android (`.apk`), inutile ici.
 
 ## Licence
 
@@ -82,7 +82,7 @@ File: [`.github/workflows/musify-mac.yml`](.github/workflows/musify-mac.yml)
 6. The app is not signed by Apple: the first time, right-click Musify and choose **Open**. If macOS still blocks it, go to **System Settings > Privacy & Security** and click **Open Anyway**, or run in Terminal: `xattr -cr /Applications/Musify.app`.
 7. To update, run the workflow again and replace the app. Your playlists are kept.
 
-> If an "Update available" dialog shows up at launch, click **Cancel**: on Mac that button downloads the Android file (`.apk`), which is useless here. To update, just run the workflow again.
+> If an "Update available" dialog shows up at launch, click **Cancel**: on Mac that button downloads the Android file (`.apk`), which is useless here.
 
 ## License
 
